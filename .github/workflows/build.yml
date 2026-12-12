@@ -1,0 +1,16 @@
+name: IPA
+on: [push, workflow_dispatch]
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p Payload/Estrattore.app
+          xcrun -sdk iphoneos swiftc -parse-as-library -O -target arm64-apple-ios17.0 -import-objc-header bridge.h -larchive App.swift -o Payload/Estrattore.app/Estrattore
+          cp Info.plist Payload/Estrattore.app/
+          zip -qr Estrattore-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Estrattore-unsigned
+          path: Estrattore-unsigned.ipa
